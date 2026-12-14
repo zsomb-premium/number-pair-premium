@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Számpárok Premium</title>
+<meta name="claude:search" content="Számpárok Premium (Number Pairs Premium) egy Number Match-szerű logikai számjáték iPhone-ra, offline is működik. Egyforma vagy tízre kiegészülő számpárokat kell eltüntetni; három nehézség (könnyű, nehéz, lehetetlen), négy pályaméret egyéni beállítással, napi kihívás, magyar és angol nyelv. Sötétzöld keret, fehér számlapok, korall és sárga kiemelések. Hasonló a Number Match, Take Ten és Numberzilla játékokhoz.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Számpárok">
+<meta name="theme-color" content="#0f4c45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4c45,#08231f);--case:light-dark(#0b3a35,#041613);--case2:light-dark(#145a52,#0d2e29);--tile:light-dark(#fffdf7,#e9f1ec);--tink:#14302c;--gone:light-dark(#1c5f56,#0f3a34);--goneink:light-dark(#4a978b,#2f6a60);--acc:#ff6b4a;--sun:#ffd23f;--ink:#f3fbf8;--mute:light-dark(#a9d6cc,#86b3a9);--f:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--selink:var(--tink)}
+:root[data-skin=ocean]{--bg:#0b3a5c;--case:#072a44;--case2:#0f4a72;--tile:#f4fbff;--tink:#0b2a40;--gone:#144d75;--goneink:#4f8fbd;--acc:#ff8a3d;--sun:#5ee0ff;--ink:#eef8ff;--mute:#9cc6e4}
+:root[data-skin=candy]{--bg:#ffd6e2;--case:#fff5f8;--case2:#ffe0ea;--tile:#fff;--tink:#5a1a33;--gone:#ffe0ea;--goneink:#e7a3b8;--acc:#ff4f81;--sun:#ffc94d;--ink:#5a1a33;--mute:#a8607a}
+:root[data-skin=paper]{--bg:#f2f2ee;--case:#e4e4de;--case2:#d4d4cc;--tile:#fff;--tink:#111;--gone:#d4d4cc;--goneink:#a2a298;--acc:#e63b2e;--sun:#ffd400;--ink:#111;--mute:#5f5f58}
+:root[data-skin=midnight]{--bg:#111317;--case:#1b1e24;--case2:#262a32;--tile:#2e333d;--tink:#f2f4f7;--gone:#1f2229;--goneink:#434a57;--acc:#ff5d73;--sun:#7cf0b8;--selink:#0d1f17;--ink:#f2f4f7;--mute:#8a93a3}
+:root[data-skin=sunset]{--bg:#c2410c;--case:#9a3412;--case2:#b4461a;--tile:#fff7ed;--tink:#431407;--gone:#a63c12;--goneink:#d77a4f;--acc:#155e75;--sun:#fde047;--ink:#fff7ed;--mute:#fed7aa}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{overscroll-behavior:none}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-touch-callout:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scr{display:none;max-width:620px;margin:0 auto;padding:14px 14px 28px;flex-direction:column;gap:14px}
+.scr.on{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ MENÜ ============ -->
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:800 clamp(32px,9vw,46px)/1.05 var(--f);margin:6px 0 0;letter-spacing:-.5px}
+h1 b{color:var(--sun);display:block;font-size:.5em;letter-spacing:.5px;font-weight:800}
+.lang{min-height:44px;min-width:64px;border:0;border-radius:14px;background:var(--case);font-weight:800;padding:0 12px}
+.hero{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:300px}
+.hero i{aspect-ratio:1;border-radius:9px;background:var(--tile);color:var(--tink);font:800 22px/1 var(--f);display:grid;place-items:center;font-style:normal;box-shadow:0 3px 0 #0003}
+.hero i.g{background:var(--gone);color:var(--goneink);box-shadow:none}
+.hero i.s{background:var(--sun);color:var(--selink)}
+.card{background:var(--case);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{font:800 22px/1.1 var(--f);margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sub{color:var(--mute);font-size:15px}
+.daily{background:var(--acc);color:#fff}
+.daily .sub{color:#ffe3dc}
+.big{min-height:52px;border:0;border-radius:16px;background:var(--sun);color:var(--selink);font-weight:800;font-size:17px;padding:0 22px}
+.daily .big{background:#fff;color:#c43c1e}
+.big.full{width:100%}
+.lbl{font-size:14px;color:var(--mute);font-weight:700;margin-bottom:-4px}
+.seg{display:grid;gap:4px;background:var(--case2);padding:4px;border-radius:14px}
+.seg.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:800;font-size:15px;padding:0 4px;overflow-wrap:anywhere;line-height:1.1}
+.seg button[aria-pressed=true]{background:var(--tile);color:var(--tink)}
+.cust{display:none;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cust.on{display:grid}
+.step{background:var(--case2);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.step span{font-size:13px;color:var(--mute);font-weight:700}
+.step div{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border:0;border-radius:12px;background:var(--tile);color:var(--tink);font-weight:800;font-size:22px}
+.step strong{font:800 24px/1 var(--f);min-width:32px;text-align:center}
+.hbtns{display:flex;gap:8px}
+.lang svg{width:22px;height:22px;display:block;margin:auto}
+.lvl{display:flex;align-items:center;gap:12px;background:var(--case);border:0;border-radius:18px;padding:12px 16px;width:100%;text-align:start}
+.lvl strong{font:800 18px/1 var(--f);flex:none}
+.bar{flex:1;height:12px;border-radius:9px;background:var(--case2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .4s}
+.lvl .bar{flex:1}
+.lvl span:not(.bar){flex:none;font-weight:800;font-size:14px;color:var(--mute)}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.skins button{min-height:66px;border:3px solid transparent;border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:13px}
+.skins button[aria-pressed=true]{border-color:var(--sun);outline:2px solid var(--case)}
+.skins b{display:flex;gap:4px}.skins b i{width:18px;height:18px;border-radius:5px}
+.recs h3{grid-column:1/-1;margin:6px 0 -2px;font-size:14px;color:var(--mute)}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recs div{background:var(--case2);border-radius:14px;padding:8px;text-align:center}
+.recs span{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.recs strong{font:800 22px/1.2 var(--f)}
+details{background:var(--case);border-radius:18px;padding:12px 16px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+.rules{display:grid;gap:8px;margin-top:10px;font-size:15px}
+.rule{display:flex;gap:10px;align-items:flex-start}
+.rule i{flex:none;width:28px;height:28px;border-radius:8px;background:var(--tile);color:var(--tink);font:800 16px/28px var(--f);text-align:center;font-style:normal}
+</style>
+<section class="scr on" id="menu">
+  <div class="top">
+    <h1><span data-t="app1">Számpárok</span><b>PREMIUM</b></h1>
+    <div class="hbtns"><button class="lang" id="statsBtn" aria-label="Statisztika / Statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><button class="lang" id="lang" aria-label="Language">EN</button></div>
+  </div>
+  <div class="hero" aria-hidden="true"><i>3</i><i class="g">8</i><i class="s">7</i><i>5</i><i>2</i><i class="g">4</i><i>9</i><i class="s">6</i><i class="g">1</i><i class="s">6</i><i>8</i><i>1</i></div>
+  <button class="lvl" id="lvlStrip"><strong id="mLvl"></strong><span class="bar"><i id="mBar"></i></span><span id="mStreak"></span></button>
+
+  <div class="card" id="contCard" hidden>
+    <div class="row"><div><h2 data-t="cont">Folytatás</h2><div class="sub" id="contSub"></div></div>
+    <button class="big" id="contBtn" data-t="play">Játék</button></div>
+  </div>
+
+  <div class="card daily">
+    <div class="row"><div><h2 data-t="daily">Napi kihívás</h2><div class="sub" id="dailySub"></div></div>
+    <button class="big" id="dailyBtn" data-t="play">Játék</button></div>
+    <div class="sub" id="dailyStat"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-t="newGame">Új játék</h2>
+    <div class="lbl" data-t="mode">Játékmód</div>
+    <div class="seg" id="segMode"></div>
+    <div id="timeBox" style="display:flex;flex-direction:column;gap:12px"><div class="lbl" data-t="time">Idő</div><div class="seg" id="segTime"></div></div>
+    <div class="lbl" data-t="diff">Nehézség</div>
+    <div class="seg" id="segDiff"></div>
+    <div class="lbl" data-t="size">Pályaméret</div>
+    <div class="seg" id="segSize"></div>
+    <div class="cust" id="cust">
+      <div class="step"><span data-t="cols">Oszlopok</span><div><button data-st="c-">−</button><strong id="cVal">9</strong><button data-st="c+">+</button></div></div>
+      <div class="step"><span data-t="rows">Sorok</span><div><button data-st="r-">−</button><strong id="rVal">4</strong><button data-st="r+">+</button></div></div>
+    </div>
+    <div class="sub" id="setSub"></div>
+    <button class="big full" id="startBtn" data-t="start">Indítás</button>
+  </div>
+
+  <div class="card">
+    <h2 data-t="theme">Téma</h2>
+    <div class="skins" id="skins"></div>
+  </div>
+
+  <details>
+    <summary data-t="rulesT">Szabályok</summary>
+    <div class="rules" id="rules"></div>
+  </details>
+</section>
+
+<!-- ============ JÁTÉK ============ -->
+<style>
+.gbar{display:flex;align-items:center;gap:8px}
+.back{width:48px;height:48px;border:0;border-radius:14px;background:var(--case);display:grid;place-items:center;flex:none}
+.back svg{width:24px;height:24px}
+.mode{flex:1;font-weight:800;font-size:15px;line-height:1.2}
+.mode span{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.stat{background:var(--case);border-radius:14px;padding:4px 12px;text-align:center;flex:none}
+.stat span{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.stat strong{font:800 20px/1.15 var(--f)}
+.case{background:var(--case);border-radius:24px;padding:10px;box-shadow:0 18px 40px #0005,inset 0 2px 0 #ffffff14}
+.info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 4px 8px;font-size:14px;color:var(--mute)}
+.info strong{color:var(--ink)}
+.timer{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--ink)}
+.timer b{font:800 22px/1 var(--f);font-variant-numeric:tabular-nums}
+.timer.low b{color:var(--acc);animation:pulse2 1s infinite}
+.timer svg{width:20px;height:20px}
+@keyframes pulse2{50%{opacity:.45}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;background:var(--sun);color:var(--selink);font-weight:800;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px #0006;z-index:6;transition:.3s;max-width:90vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#board{--w:9;display:grid;align-content:start;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:4px;max-height:calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch}
+.c{aspect-ratio:1;border:0;border-radius:9px;background:var(--tile);color:var(--tink);font:800 calc(min(92vw,590px) / var(--w) * .48)/1 var(--f);display:grid;place-items:center;transition:transform .12s,background .15s;box-shadow:0 3px 0 #0003;padding:0}
+.c.sel{background:var(--sun);color:var(--selink);transform:scale(1.06)}
+.c.hint{animation:pulse .9s ease-in-out infinite}
+.c.bad{animation:shake .3s}
+.c{touch-action:none}
+#board{touch-action:pan-y}
+.c.over{box-shadow:0 0 0 3px var(--acc);transform:scale(1.08)}
+.dl{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4;display:none}
+.dl.on{display:block}
+.dl polyline{fill:none;stroke:var(--sun);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dl circle{fill:var(--sun)}
+.c.gone{touch-action:pan-y;background:var(--gone);color:var(--goneink);box-shadow:none;cursor:default;transform:none}
+.c.new{animation:pop .3s}
+.c.empty{touch-action:pan-y;background:transparent;box-shadow:none;cursor:default}
+@keyframes pulse{50%{background:var(--acc);color:#fff;transform:scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.msg{min-height:22px;text-align:center;font-weight:800;color:var(--sun);font-size:14px;padding-top:6px}
+.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ctrl button{min-height:60px;border:0;border-radius:16px;background:var(--case);font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.ctrl button svg{width:22px;height:22px}
+.ctrl button:disabled{opacity:.4;cursor:default}
+.ctrl .main{background:var(--acc);color:#fff}
+.badge{position:absolute;top:-6px;right:-4px;background:var(--sun);color:var(--selink);border-radius:999px;min-width:22px;height:22px;font:800 13px/22px var(--f);padding:0 6px}
+</style>
+<section class="scr" id="game">
+  <div class="gbar">
+    <button class="back" id="backBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="mode" id="modeLbl"></div>
+    <div class="stat"><span data-t="score">Pont</span><strong id="score">0</strong></div>
+    <div class="stat"><span data-t="best">Rekord</span><strong id="best">0</strong></div>
+  </div>
+  <div class="case">
+    <div class="info"><span><span data-t="rowsL">Sor</span>: <strong id="rowsN">0</strong> · <span data-t="left">Maradt</span>: <strong id="left">0</strong></span><span id="roundBox"><span data-t="round">Kör</span>: <strong id="stage">1</strong></span><span class="timer" id="timer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b>0:00</b></span></div>
+    <div id="board" role="grid"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+  <div class="ctrl">
+    <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span data-t="undo">Vissza</span><span class="badge" id="undoN"></span></button>
+    <button id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg><span data-t="hint">Tipp</span><span class="badge" id="hintN"></span></button>
+    <button id="rulesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.3-2.5 3.8M12 17.3v.2"/></svg><span data-t="rulesBtn">Szabályok</span></button>
+    <button id="add" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="add">Hozzáad</span><span class="badge" id="addN"></span></button>
+  </div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:20px;z-index:5}
+.ov.on{display:grid}
+.dlg{background:var(--tile);color:var(--tink);border-radius:24px;padding:26px 22px;max-width:340px;width:100%;text-align:center;animation:pop .25s}
+.dlg h2{font:800 30px/1.05 var(--f);margin:0 0 8px}
+.dlg p{margin:0 0 18px}
+.dlg button{min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;padding:0 20px;margin:4px}
+.dlg button.alt{background:#14302c1a;color:var(--tink)}
+</style>
+
+<style>
+.sh{font:800 26px/1.1 var(--f);margin:0;flex:1}
+.lvbig{display:flex;flex-direction:column;gap:10px}
+.lvbig strong{font:800 44px/1 var(--f);color:var(--sun)}
+.lvbig .bar{flex:none;height:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles div,.recs div{background:var(--case2);border-radius:14px;padding:10px;text-align:center}
+.tiles span,.recs span{display:block;font-size:13px;color:var(--mute);font-weight:700;line-height:1.2}
+.tiles strong,.recs strong{font:800 24px/1.3 var(--f)}
+.tiles small{display:block;font-size:12px;color:var(--mute)}
+.bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bdg{background:var(--case2);border-radius:16px;padding:12px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;opacity:.5}
+.bdg.on{opacity:1}
+.bdg i{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--gone);color:var(--goneink);font:800 16px/44px var(--f);text-align:center;font-style:normal}
+.bdg.on i{background:var(--sun);color:var(--selink)}
+.bdg strong{font-size:14px;line-height:1.2}
+.bdg span{font-size:12px;color:var(--mute);line-height:1.25}
+</style>
+<section class="scr" id="stats">
+  <div class="gbar"><button class="back" id="statsBack" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="sh" data-t="stats">Statisztika</h2></div>
+  <div class="card lvbig"><strong id="sLvl"></strong><span class="bar"><i id="sBar"></i></span><span class="sub" id="sXp"></span></div>
+  <div class="tiles" id="sStreaks"></div>
+  <div class="card"><div class="tiles two" id="sNums"></div></div>
+  <div class="card"><h2 data-t="records">Rekordok</h2><div class="recs" id="sRecs"></div></div>
+  <div class="card"><div class="row"><h2 data-t="badges">Kitűzők</h2><span class="sub" id="sBadgeN"></span></div><div class="bdgs" id="sBadges"></div></div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+<style>
+.rdlg{text-align:start;max-width:460px;max-height:min(82vh,700px);overflow-y:auto;-webkit-user-select:text;user-select:text}
+.rdlg h2{text-align:center}
+.rdlg .rule i{background:var(--tink);color:var(--tile)}
+.rdlg .rules{margin:6px 0 16px}
+.rdlg>button{display:block;width:100%;margin:0}
+</style>
+<div class="ov" id="rov"><div class="dlg rdlg" role="dialog" aria-modal="true" aria-labelledby="rt"><h2 id="rt" data-t="rulesT">Szabályok</h2><div class="rules" id="rules2"></div><button id="rclose" data-t="close">Bezár</button></div></div>
+<svg class="dl" id="dl" aria-hidden="true"><polyline id="dlL"/><circle id="dlC" r="9"/></svg>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div id="db"></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= SZÖVEGEK ================= */
+const T={
+hu:{app1:'Számpárok',cont:'Folytatás',play:'Játék',daily:'Napi kihívás',newGame:'Új játék',mode:'Játékmód',diff:'Nehézség',size:'Pályaméret',time:'Idő',
+classic:'Klasszikus',triple:'Hármas',timed:'Időre',off:'Nincs',rulesBtn:'Szabályok',close:'Bezár',
+easy:'Könnyű',medium:'Közepes',hard:'Nehéz',impossible:'Lehetetlen',small:'Kicsi',large:'Nagy',custom:'Egyéni',
+cols:'Oszlopok',rows:'Sorok',start:'Indítás',theme:'Téma',rulesT:'Szabályok',score:'Pont',best:'Rekord',rowsL:'Sor',left:'Maradt',round:'Kör',
+undo:'Vissza',hint:'Tipp',add:'Hozzáad',grid:'{c}×{r} mező',min:'{n} perc',
+modeInfo:{classic:'Egyforma vagy 10 összegű párok',triple:'Párok, valamint 3 egyforma vagy 10 összegű szám'},
+tDiffInfo:{easy:'sok kezdő pár · korlátlan tipp',medium:'3 tipp',hard:'kevés kezdő pár · nincs tipp'},timedGoal:'üríts ki egy táblát {n} perc alatt',
+diffInfo:{easy:'6 hozzáadás · korlátlan tipp · sok kezdő pár',medium:'korlátlan hozzáadás · 3 tipp',hard:'4 hozzáadás · 3 tipp',impossible:'2 hozzáadás · nincs tipp · alig van kezdő pár'},
+timedInfo:'korlátlan visszavonás és hozzáadás',
+dailySub:'44 szám · Nehéz · mindig megoldható',dailyDone:'Ma teljesítve: {s} pont',dailyTodo:'Mindenkinek ugyanaz a tábla ma',dstreak:'Sorozat: {n} nap',
+notPair:'{a} és {b} nem pár: egyforma vagy 10 összegű kell.',notSum:'Az összeg {s}: 10 kell, vagy 3 egyforma szám.',pickSame:'Válassz egy harmadik {v}-est.',pickOrPair:'Ez pár is lehet: koppints újra a(z) {v}-re az elfogadáshoz, vagy válassz egy harmadikat.',
+notLinked:'Ezek nincsenek összeköttetésben.',pickThird:'Válassz egy harmadik számot (még {r} kell).',tooMany:'Legfeljebb 3 számot köthetsz össze.',
+cleared:'{n} sor kiürítve, +{p} pont',added:'{n} szám hozzáadva.',noPairAdd:'Nincs több lépés – nyomd meg a Hozzáad gombot.',noPair:'Nincs több lehetséges lépés.',noHint:'Nincs több tipp.',
+clearT:'Tiszta tábla!',clearP:'A(z) {r}. kör kész, +150 pont. Pontszám: {s}.',next:'Következő kör',menu:'Menü',again:'Új tábla',
+dailyWinT:'Kihívás teljesítve!',dailyWinP:'Megoldottad a mai táblát. Pontszám: {s}. Holnap új jön.',
+overT:'Nincs több lépés',overP:'Elfogytak a lépések és a hozzáadások. Pontszám: {s}.',
+timeUpT:'Lejárt az idő!',timeUpP:'Pontszám: {s}. Próbáld újra!',timeWinT:'Időben kész!',timeWinP:'{t} maradt, +{b} időbónusz. Pontszám: {s}.',
+newQ:'Új játék?',newQP:'A folyamatban lévő játék elvész.',cancel:'Mégse',
+stats:'Statisztika',level:'Szint',lvlN:'{n}. szint',xpOf:'{a} / {b} XP',toNext:'még {n} XP a következő szintig',
+loginStreak:'Belépési sorozat',dailyStreak:'Napi kihívás sorozat',dailyCount:'Teljesített napik',days:'{n} nap',bestOf:'legjobb: {n}',
+games:'Játszott játék',clears:'Kiürített tábla',pairs:'Párok',triples:'Hármasok',rowsC:'Kiürített sor',points:'Összes pont',hintsU:'Felhasznált tipp',addsU:'Hozzáadás',
+records:'Rekordok',badges:'Kitűzők',badgeN:'{a} / {b} megszerezve',newBadge:'Új kitűző: {b}',levelUp:'Szintlépés! {n}. szint',streakMenu:'{n} napos sorozat',
+skins:{emerald:'Smaragd',ocean:'Óceán',candy:'Pillecukor',paper:'Papír',midnight:'Éjfél',sunset:'Naplemente'},
+rules:[['☝','Koppints a számokra egymás után, vagy <b>húzd az ujjad</b> rajtuk – a vonal kiürített mezők fölött is átmehet.'],['=','<b>Klasszikus</b>: két <b>egyforma</b> szám (7 és 7), vagy kettő, amelyek összege <b>10</b> (3 és 7).'],['3','<b>Hármas</b>: a párok mellett 3 szám is jó, ha <b>egyformák</b> (4+4+4) vagy összegük <b>10</b> (2+3+5). A hármas láncot alkot: a középső mindkét másikkal össze van kötve. Koppintásnál, ha a pár hármassá is bővülhetne, koppints újra a második számra a pár elfogadásához.'],['↔','Összeköthető: egymás mellett, egymás alatt, átlósan – közöttük csak kiürített mező lehet.'],['↵','A tábla bal és jobb széle összeér: a szélső oszlopok vízszintesen és átlósan is szomszédosak, és egy sor vége a következő sor elejével is összeköthető.'],['+','Ha elakadsz, a <b>Hozzáad</b> a maradék számokat a tábla végére írja. A visszavonás mindig korlátlan.'],['⏱','<b>Időre</b> (Klasszikus vagy Hármas): üríts ki egy táblát 1, 3 vagy 5 perc alatt. Korlátlan visszavonás és hozzáadás; a megmaradt másodpercek bónuszpontot érnek. A szabályok megnyitásakor az óra megáll.'],['★','Pár: 1 pont · hármas: 2 pont · sor: 10 pont · tiszta tábla: 150 pont. A pontok XP-t adnak a szintlépéshez; visszavonáskor az XP is visszajár.'],['☀','A napi kihívás mindenkinek ugyanaz, és mindig megoldható.']]},
+en:{app1:'Number Pairs',cont:'Continue',play:'Play',daily:'Daily challenge',newGame:'New game',mode:'Game mode',diff:'Difficulty',size:'Board size',time:'Time',
+classic:'Classic',triple:'Triple',timed:'Timed',off:'Off',rulesBtn:'Rules',close:'Close',
+easy:'Easy',medium:'Medium',hard:'Hard',impossible:'Impossible',small:'Small',large:'Large',custom:'Custom',
+cols:'Columns',rows:'Rows',start:'Start',theme:'Theme',rulesT:'How to play',score:'Score',best:'Best',rowsL:'Rows',left:'Left',round:'Round',
+undo:'Undo',hint:'Hint',add:'Add',grid:'{c}×{r} grid',min:'{n} min',
+modeInfo:{classic:'Equal pairs or pairs adding up to 10',triple:'Pairs, plus 3 equal numbers or 3 adding up to 10'},
+tDiffInfo:{easy:'many starting pairs · unlimited hints',medium:'3 hints',hard:'few starting pairs · no hints'},timedGoal:'clear a board in {n} min',
+diffInfo:{easy:'6 adds · unlimited hints · many starting pairs',medium:'unlimited adds · 3 hints',hard:'4 adds · 3 hints',impossible:'2 adds · no hints · very few starting pairs'},
+timedInfo:'unlimited undo and adds',
+dailySub:'44 numbers · Hard · always solvable',dailyDone:'Completed today: {s} points',dailyTodo:'Same board for everyone today',dstreak:'Streak: {n} days',
+notPair:"{a} and {b} don't match: they must be equal or add up to 10.",notSum:'The sum is {s}: it must be 10, or 3 equal numbers.',pickSame:'Pick a third {v}.',pickOrPair:'This is a valid pair: tap the {v} again to take it, or pick a third number.',
+notLinked:"These aren't connected.",pickThird:'Pick a third number ({r} more needed).',tooMany:'You can link at most 3 numbers.',
+cleared:'{n} row(s) cleared, +{p} points',added:'{n} numbers added.',noPairAdd:'No moves left – tap Add.',noPair:'No more moves.',noHint:'No hints left.',
+clearT:'Board cleared!',clearP:'Round {r} complete, +150 points. Score: {s}.',next:'Next round',menu:'Menu',again:'New board',
+dailyWinT:'Challenge complete!',dailyWinP:"You solved today's board. Score: {s}. A new one arrives tomorrow.",
+overT:'Out of moves',overP:'No moves or adds left. Score: {s}.',
+timeUpT:"Time's up!",timeUpP:'Score: {s}. Try again!',timeWinT:'Beat the clock!',timeWinP:'{t} left, +{b} time bonus. Score: {s}.',
+newQ:'New game?',newQP:'Your game in progress will be lost.',cancel:'Cancel',
+stats:'Statistics',level:'Level',lvlN:'Level {n}',xpOf:'{a} / {b} XP',toNext:'{n} XP to the next level',
+loginStreak:'Login streak',dailyStreak:'Daily challenge streak',dailyCount:'Dailies completed',days:'{n} days',bestOf:'best: {n}',
+games:'Games played',clears:'Boards cleared',pairs:'Pairs',triples:'Triples',rowsC:'Rows cleared',points:'Total points',hintsU:'Hints used',addsU:'Adds used',
+records:'Best scores',badges:'Badges',badgeN:'{a} / {b} earned',newBadge:'New badge: {b}',levelUp:'Level up! Level {n}',streakMenu:'{n}-day streak',
+skins:{emerald:'Emerald',ocean:'Ocean',candy:'Candy',paper:'Paper',midnight:'Midnight',sunset:'Sunset'},
+rules:[['☝','Tap numbers one after another, or <b>drag your finger</b> across them – the line may pass over cleared cells.'],['=','<b>Classic</b>: two <b>equal</b> numbers (7 and 7) or two that <b>add up to 10</b> (3 and 7).'],['3','<b>Triple</b>: besides pairs, 3 numbers also work if they are <b>equal</b> (4+4+4) or <b>add up to 10</b> (2+3+5). A triple forms a chain: the middle one connects to both others. When tapping, if a pair could grow into a triple, tap the second number again to take the pair.'],['↔','Connected means side by side, above each other or diagonal – only cleared cells in between.'],['↵','The left and right edges of the board touch: the outer columns are neighbours horizontally and diagonally, and a row\'s end connects with the next row\'s start.'],['+','Stuck? <b>Add</b> copies the remaining numbers to the end. Undo is always unlimited.'],['⏱','<b>Timed</b> (Classic or Triple): clear a board in 1, 3 or 5 minutes. Unlimited undo and adds; leftover seconds are bonus points. The clock pauses while the rules are open.'],['★','Pair: 1 point · triple: 2 · row: 10 · cleared board: 150. Points earn XP for levelling up; undo takes the XP back.'],['☀','The daily challenge is the same for everyone and always solvable.']]}
+};
+let lang=store.get('szp-lang',(navigator.language||'hu').toLowerCase().startsWith('hu')?'hu':'en');
+const t=(k,o={})=>String(T[lang][k]).replace(/\{(\w)\}/g,(m,x)=>o[x]);
+
+const BADGES=[
+['first','1',['Első lépés','Párosíts először'],['First match','Make your first match']],
+['p100','100',['Százas','100 pár vagy hármas'],['Century','100 matches']],
+['p1000','1K',['Párbajnok','1000 pár vagy hármas'],['Match master','1000 matches']],
+['t10','3',['Hármasfogat','10 hármas Hármas módban'],['Triple threat','10 triples in Triple mode']],
+['combo','2×',['Sorpusztító','2 sort üríts ki egy lépéssel'],['Row wrecker','Clear 2 rows in one move']],
+['clear','✓',['Tiszta tábla','Üríts ki egy táblát'],['Clean sweep','Clear a board']],
+['hard','H',['Kemény dió','Tiszta tábla Nehéz szinten'],['Tough nut','Clear a board on Hard']],
+['imp','∞',['Lehetetlen? Nem!','Tiszta tábla Lehetetlen szinten'],['Not impossible','Clear a board on Impossible']],
+['nohint','!',['Tiszta fej','Tiszta tábla tipp nélkül'],['Sharp mind','Clear a board without hints']],
+['big','XL',['Óriás','Tiszta tábla legalább 6 sorral'],['Giant','Clear a board with 6+ rows']],
+['speed','⏱',['Versenyfutás','Nyerj Időre módban'],['Beat the clock','Win a Timed game']],
+['speed3','3′',['Gyors kéz','Nyerj legfeljebb 3 perces Időre játékot'],['Quick hands','Win a Timed game of 3 min or less']],
+['d1','☀',['Napi hős','Teljesíts egy napi kihívást'],['Daily hero','Complete a daily challenge']],
+['d7','7☀',['Heti bajnok','7 napi kihívás egymás után'],['Weekly champ','7 dailies in a row']],
+['l3','3d',['Visszatérő','3 napos belépési sorozat'],['Regular','3-day login streak']],
+['l7','7d',['Hűséges','7 napos belépési sorozat'],['Loyal','7-day login streak']],
+['l30','30d',['Elkötelezett','30 napos belépési sorozat'],['Devoted','30-day login streak']],
+['lv5','5',['Haladó','Érd el az 5. szintet'],['Rising','Reach level 5']],
+['lv10','10',['Mester','Érd el a 10. szintet'],['Master','Reach level 10']],
+['lv25','25',['Legenda','Érd el a 25. szintet'],['Legend','Reach level 25']],
+['lv50','50',['Halhatatlan','Érd el az 50. szintet'],['Immortal','Reach level 50']],
+['p500','500',['Párvadász','500 pár vagy hármas'],['Pair hunter','500 matches']],
+['t100','3³',['Hármaskirály','100 hármas'],['Triple king','100 triples']],
+['same3','≡',['Hármasikrek','3 egyforma szám egy lépésben'],['Triplets','Match 3 equal numbers']],
+['combo3','3×',['Tarolás','3 sort üríts ki egy lépéssel'],['Wipeout','Clear 3 rows in one move']],
+['clear10','10✓',['Rendrakó','10 kiürített tábla'],['Tidy up','Clear 10 boards']],
+['clear50','50✓',['Táblamester','50 kiürített tábla'],['Board master','Clear 50 boards']],
+['stage3','R3',['Kitartó','Jusson el a 3. körig egy játékban'],['Persistent','Reach round 3 in one game']],
+['stage5','R5',['Maratoni','Jusson el az 5. körig egy játékban'],['Marathon','Reach round 5 in one game']],
+['noadd','0+',['Takarékos','Tiszta tábla hozzáadás nélkül'],['Thrifty','Clear a board without adding']],
+['custom','⚙',['Építész','Tiszta tábla egyéni méreten'],['Architect','Clear a custom-size board']],
+['speed1','1′',['Villámkéz','Nyerj 1 perces Időre játékot'],['Lightning','Win a 1-minute Timed game']],
+['speedhard','⏱H',['Nyomás alatt','Nyerj Időre játékot Nehéz szinten'],['Under pressure','Win a Timed game on Hard']],
+['speedtri','⏱3',['Hármas sprint','Nyerj Hármas Időre játékot'],['Triple sprint','Win a Timed Triple game']],
+['score500','500p',['Pontgyűjtő','500 pont egy játékban'],['Collector','500 points in one game']],
+['score1000','1Kp',['Pontzsák','1000 pont egy játékban'],['Jackpot','1000 points in one game']],
+['d30','30☀',['Napi rutin','30 teljesített napi kihívás'],['Daily routine','Complete 30 daily challenges']],
+['l100','100d',['Rendíthetetlen','100 napos belépési sorozat'],['Unshakeable','100-day login streak']],
+['owl','☾',['Éjjeli bagoly','Játssz éjfél és hajnali 5 között'],['Night owl','Play between midnight and 5 am']],
+['early','☼',['Korán kelő','Játssz reggel 5 és 7 között'],['Early bird','Play between 5 and 7 am']],
+['skins','◐',['Stílusguru','Próbáld ki mind a 6 témát'],['Style guru','Try all 6 themes']]
+];
+const SKINS={emerald:['#0f4c45','#fffdf7','#ffd23f'],ocean:['#0b3a5c','#f4fbff','#5ee0ff'],candy:['#ffd6e2','#ffffff','#ff4f81'],paper:['#f2f2ee','#ffffff','#e63b2e'],midnight:['#111317','#2e333d','#7cf0b8'],sunset:['#c2410c','#fff7ed','#fde047']};
+
+/* ================= ÁLLAPOT ================= */
+const DIFF={easy:{adds:6,hints:-1,gen:'easy'},hard:{adds:4,hints:3,gen:'hard'},impossible:{adds:2,hints:0,gen:'impossible'}};
+const TDIFF={easy:{adds:-1,hints:-1,gen:'easy'},medium:{adds:-1,hints:3,gen:'hard'},hard:{adds:-1,hints:0,gen:'impossible'}};
+const SIZES={small:[9,3],medium:[9,4],large:[9,6]};
+let set=Object.assign({mode:'classic',diff:'easy',size:'medium',cw:9,cr:4,tdiff:'easy',tsize:'small',tmin:0,skin:'emerald'},store.get('szp-set',{}));
+if(set.mode==='timed'){set.mode='classic';set.tmin=Math.min(5,set.tmin||3)}
+if(![0,1,3,5].includes(+set.tmin))set.tmin=0;
+if(!['small','medium','custom'].includes(set.tsize))set.tsize='small';
+const old=store.get('szp-stats',null);
+let P=Object.assign({xp:0,games:0,clears:0,pairs:0,triples:0,rows:0,points:0,hints:0,adds:0,login:{last:null,cur:0,best:0},badges:{},best:{},daily:{}},store.get('szp-prof',{}));
+if(old&&!store.get('szp-prof',null)){for(const k in old.best||{})P.best['classic-'+k]=old.best[k];P.daily=old.daily||{}}
+let S=store.get('szp-game',null);
+if(S&&!(Array.isArray(S.cells)&&S.cells.length&&S.W))S=null;
+if(S&&(!S.mode||S.mode==='timed'))S.mode='classic';
+for(const k of Object.keys(P.best))if(/^timed-(easy|medium)$/.test(k)){P.best['timed-classic-'+k.slice(6)]=Math.max(P.best[k],P.best['timed-classic-'+k.slice(6)]||0);delete P.best[k]}
+P.skins=P.skins||{};P.skins[set.skin]=1;
+let hist=[],sel=[],hintSet=null,lastNew=-1;
+const saveP=()=>store.set('szp-prof',P);
+
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const dayShift=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dstr(d)};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+
+/* belépési sorozat */
+function login(){
+  const td=today(),L=P.login;
+  if(L.last===td)return;
+  L.cur=L.last===dayShift(td,-1)?L.cur+1:1;L.last=td;L.best=Math.max(L.best,L.cur);saveP();
+}
+login();
+
+/* ================= SZINTEK, KITŰZŐK ================= */
+function lvl(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,cur:xp,need}}
+const toasts=[];let toastOn=false;
+function toast(m){toasts.push(m);if(!toastOn)nextToast()}
+function nextToast(){
+  const m=toasts.shift();if(m==null){toastOn=false;return}
+  toastOn=true;const el=$('toast');el.textContent=m;el.classList.add('on');
+  setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,300)},2400);
+}
+function award(id){
+  if(P.badges[id])return;
+  P.badges[id]=today();saveP();
+  const b=BADGES.find(x=>x[0]===id);toast(t('newBadge',{b:(lang==='hu'?b[2]:b[3])[0]}));
+}
+function dailyStreak(){
+  let n=0,k=today();
+  if(P.daily[k]==null)k=dayShift(k,-1);
+  while(P.daily[k]!=null){n++;k=dayShift(k,-1)}
+  return n;
+}
+function checkBadges(){
+  const m=P.pairs+P.triples,L=lvl(P.xp).l;
+  if(m>=1)award('first');if(m>=100)award('p100');if(m>=1000)award('p1000');
+  if(P.triples>=10)award('t10');
+  if(P.login.cur>=3)award('l3');if(P.login.cur>=7)award('l7');if(P.login.cur>=30)award('l30');
+  if(L>=5)award('lv5');if(L>=10)award('lv10');if(L>=25)award('lv25');if(L>=50)award('lv50');if(m>=500)award('p500');if(P.triples>=100)award('t100');if(P.login.cur>=100)award('l100');if(P.clears>=10)award('clear10');if(P.clears>=50)award('clear50');if(Object.keys(P.daily).length>=30)award('d30');if(Object.keys(P.skins).length>=6)award('skins');
+  if(Object.keys(P.daily).length)award('d1');if(dailyStreak()>=7)award('d7');
+}
+function addXp(n){
+  const a=lvl(P.xp).l;P.xp+=n;P.points+=n;const b=lvl(P.xp).l;
+  if(b>a)toast(t('levelUp',{n:b}));
+  saveP();checkBadges();
+}
+
+/* ================= TÁBLA ================= */
+const ok2=(a,b)=>a===b||a+b===10;
+const ok3=(a,b,c)=>a+b+c===10||(a===b&&b===c);
+function gen(diff,mode,W,R,rnd){
+  const cells=[],n=W*R;
+  const near=(i,v)=>{const c=i%W,ch=[];if(i>0)ch.push(i-1);if(i>=W){ch.push(i-W);if(c>0)ch.push(i-W-1);if(c<W-1)ch.push(i-W+1)}return ch.some(j=>ok2(cells[j].v,v))};
+  for(let i=0;i<n;i++){
+    let v=1+Math.floor(rnd()*9);
+    if(diff==='impossible'){for(let k=0;k<8&&near(i,v);k++)v=1+Math.floor(rnd()*9)}
+    else if(diff==='easy'&&i>0&&rnd()<.35){
+      const nb=cells[i>=W&&rnd()<.5?i-W:i-1].v;v=rnd()<.5?10-nb:nb;if(v<1||v>9)v=nb;
+    }
+    cells.push({v,g:false});
+  }
+  return cells;
+}
+/* napi: egymásba ágyazott párok → visszafelé mindig megoldható */
+function genDaily(rnd,n){
+  const seq=[];
+  while(seq.length<n){
+    const a=1+Math.floor(rnd()*9),b=rnd()<.5?a:10-a;
+    const p=Math.floor(rnd()*(seq.length+1));
+    seq.splice(p,0,a,b);
+  }
+  return seq.map(v=>({v,g:false}));
+}
+function newState(o){
+  const d=(o.tmin?TDIFF:DIFF)[o.diff];let cells;
+  if(o.daily)cells=genDaily(mulberry(hashStr('szp2-'+o.daily)),44);
+  else cells=gen(d.gen,o.mode,o.W,o.R,Math.random);
+  return {cells,W:o.W,R:o.R,diff:o.diff,mode:o.mode,size:o.size,daily:o.daily||null,score:o.score||0,stage:o.stage||1,
+    adds:d.adds,hints:d.hints,tmin:o.tmin||0,timeLeft:o.tmin?o.tmin*60000:0,usedHint:false,usedAdd:false,over:false};
+}
+/* szomszédok: minden irányban az első nem kiürített mező */
+function neighbors(i){
+  const c=S.cells,n=c.length,W=S.W,out=new Set();
+  const r=Math.floor(i/W),col=i%W;
+  for(let k=i+1;k<n;k++)if(!c[k].g){out.add(k);break}
+  for(let k=i-1;k>=0;k--)if(!c[k].g){out.add(k);break}
+  for(const s of[1,-1])for(let t=1;t<W;t++){const k=r*W+((col+s*t)%W+W)%W;if(k>=n)continue;if(!c[k].g){out.add(k);break}}
+  // függőleges és átlós irányok; a bal és jobb szél összeér (henger)
+  for(const[dr,dc]of[[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){
+    let rr=r+dr,cc=((col+dc)%W+W)%W;
+    while(rr>=0){const k=rr*W+cc;if(k>=n){if(dr>0)break;}else if(!c[k].g){out.add(k);break}rr+=dr;cc=((cc+dc)%W+W)%W}
+  }
+  out.delete(i);return[...out];
+}
+const linked=(a,b)=>neighbors(a).includes(b);
+const chain3=(a,b,c)=>[[a,b,c],[b,a,c],[c,a,b]].some(([m,x,y])=>{const nb=neighbors(m);return nb.includes(x)&&nb.includes(y)});
+function findMove(){
+  const c=S.cells,n=c.length;
+  for(let i=0;i<n;i++){if(c[i].g)continue;for(const j of neighbors(i))if(j>i&&ok2(c[i].v,c[j].v))return[i,j]}
+  if(S.mode==='triple')for(let m=0;m<n;m++){if(c[m].g)continue;const nb=neighbors(m);
+    for(let x=0;x<nb.length;x++)for(let y=x+1;y<nb.length;y++)if(ok3(c[m].v,c[nb[x]].v,c[nb[y]].v))return[nb[x],m,nb[y]]}
+  return null;
+}
+function invalid(list){ // '' ha érvényes
+  const v=list.map(i=>S.cells[i].v);
+  if(list.length===2){
+    if(!ok2(v[0],v[1]))return t('notPair',{a:v[0],b:v[1]});
+    return linked(list[0],list[1])?'':t('notLinked');
+  }
+  if(list.length===3){
+    if(S.mode!=='triple')return t('tooMany');
+    if(!ok3(...v))return t('notSum',{s:v[0]+v[1]+v[2]});
+    return chain3(...list)?'':t('notLinked');
+  }
+  return t('tooMany');
+}
+function canExtend(a,b){
+  const c=S.cells,cand=new Set([...neighbors(a),...neighbors(b)]);
+  for(const x of cand){if(x===a||x===b||c[x].g)continue;if(ok3(c[a].v,c[b].v,c[x].v)&&chain3(a,b,x))return true}
+  return false;
+}
+function clearRows(){
+  const c=S.cells,W=S.W,out=[];let n=0;
+  for(let r=0;r*W<c.length;r++){const row=c.slice(r*W,r*W+W);if(row.every(x=>x.g)){n++;continue}out.push(...row)}
+  S.cells=out;return n;
+}
+function snapshot(){const e={s:JSON.stringify(S),d:{}};hist.push(e);if(hist.length>150)hist.shift();return e}
+const save=()=>store.set('szp-game',S);
+const bestKey=s=>(s.tmin?'timed-':'')+s.mode+'-'+s.diff;
+function doMove(list){
+  const e=snapshot();
+  const vs=list.map(i=>S.cells[i].v);
+  for(const i of list)S.cells[i].g=true;
+  let pts=list.length===3?2:1;
+  if(list.length===3){P.triples++;if(vs[0]===vs[1]&&vs[1]===vs[2])award('same3')}else P.pairs++;
+  const n=clearRows();pts+=n*10;P.rows+=n;
+  e.d={xp:pts,pairs:list.length===2?1:0,triples:list.length===3?1:0,rows:n};
+  if(n>=2)award('combo');if(n>=3)award('combo3');
+  if(S.score+pts>=500)award('score500');if(S.score+pts>=1000)award('score1000');
+  S.score+=pts;sel=[];hintSet=null;
+  say(n?t('cleared',{n,p:pts}):'');
+  addXp(pts);
+  render();checkEnd();
+}
+
+/* ================= MEGJELENÍTÉS ================= */
+const board=$('board');
+const lim=n=>n<0?'∞':n;
+const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function modeText(s){
+  if(s.daily)return[t('daily'),new Date(s.daily+'T12:00').toLocaleDateString(lang==='hu'?'hu-HU':'en-GB',{month:'long',day:'numeric'})];
+  if(s.tmin)return[t(s.mode)+' · '+t(s.diff),t('timed')+' '+t('min',{n:s.tmin})+' · '+t(s.size)+' · '+t('grid',{c:s.W,r:s.R})];
+  return[t(s.mode)+' · '+t(s.diff),t(s.size)+' · '+t('grid',{c:s.W,r:s.R})];
+}
+function render(){
+  const c=S.cells,W=S.W,rows=Math.ceil(c.length/W),pad=rows*W-c.length;
+  board.style.setProperty('--w',W);
+  board.innerHTML=c.map((x,i)=>{
+    let cl='c';if(x.g)cl+=' gone';if(sel.includes(i))cl+=' sel';if(hintSet&&hintSet.includes(i))cl+=' hint';if(lastNew>=0&&i>=lastNew)cl+=' new';
+    return `<button class="${cl}" data-i="${i}"${x.g?' tabindex="-1" aria-hidden="true"':` aria-label="${x.v}"`}>${x.v}</button>`;
+  }).join('')+'<div class="c empty"></div>'.repeat(pad);
+  lastNew=-1;
+  if(!S.daily){const k=bestKey(S);if(S.score>(P.best[k]||0)){P.best[k]=S.score;saveP()}}
+  const[a,b]=modeText(S);
+  $('modeLbl').textContent=a;const sp=document.createElement('span');sp.textContent=b;$('modeLbl').append(sp);
+  $('score').textContent=S.score;
+  $('best').textContent=S.daily?(P.daily[S.daily]??'–'):(P.best[bestKey(S)]||0);
+  $('rowsN').textContent=rows;$('left').textContent=c.filter(x=>!x.g).length;$('stage').textContent=S.stage;
+  $('roundBox').hidden=!!(S.tmin||S.daily);
+  $('timer').hidden=!S.tmin;showTime();
+  $('addN').textContent=lim(S.adds);$('hintN').textContent=lim(S.hints);$('undoN').textContent='∞';
+  $('add').disabled=S.adds===0;$('hint').disabled=S.hints===0;$('undo').disabled=!hist.length;
+  save();
+}
+function showTime(){if(!S||!S.tmin)return;const el=$('timer');el.querySelector('b').textContent=fmt(Math.max(0,S.timeLeft));el.classList.toggle('low',S.timeLeft<30000)}
+const say=m=>$('msg').textContent=m;
+
+function dialog(title,text,btns){
+  $('dt').textContent=title;$('dp').textContent=text;
+  $('db').innerHTML=btns.map((b,i)=>`<button data-k="${i}" class="${b.alt?'alt':''}">${esc(b.t)}</button>`).join('');
+  $('db').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k==null)return;$('ov').classList.remove('on');btns[k].f()};
+  $('ov').classList.add('on');
+}
+const toMenu=()=>{S=null;store.set('szp-game',null);show('menu')};
+
+/* ---- időzítő ---- */
+let tick=null,lastT=0;
+function stopTimer(){clearInterval(tick);tick=null}
+function startTimer(){
+  stopTimer();if(!S||!S.tmin||S.over)return;
+  lastT=performance.now();
+  tick=setInterval(()=>{
+    const n=performance.now();S.timeLeft-=n-lastT;lastT=n;
+    if(S.timeLeft<=0){S.timeLeft=0;stopTimer();S.over=true;showTime();save();
+      dialog(t('timeUpT'),t('timeUpP',{s:S.score}),[{t:t('again'),f:replay},{t:t('menu'),alt:true,f:toMenu}]);return}
+    showTime();
+  },200);
+}
+function replay(){const o=S;startGame(newState({diff:o.diff,mode:o.mode,W:o.W,R:o.R,size:o.size,tmin:o.tmin}),true)}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopTimer();if(S)save()}
+  else{login();checkBadges();if($('game').classList.contains('on')&&!$('ov').classList.contains('on')&&!$('rov').classList.contains('on'))startTimer()}
+});
+
+function checkEnd(){
+  if(S.cells.every(x=>x.g)){
+    stopTimer();P.clears++;
+    award('clear');if(S.diff==='hard')award('hard');if(S.diff==='impossible')award('imp');
+    if(!S.usedHint)award('nohint');if(S.R>=6)award('big');if(!S.usedAdd)award('noadd');if(S.size==='custom')award('custom');
+    if(S.tmin){
+      const bonus=Math.ceil(S.timeLeft/1000);S.score+=150+bonus;S.over=true;addXp(150+bonus);
+      award('speed');if(S.tmin<=3)award('speed3');if(S.tmin===1)award('speed1');if(S.diff==='hard')award('speedhard');if(S.mode==='triple')award('speedtri');render();
+      dialog(t('timeWinT'),t('timeWinP',{t:fmt(S.timeLeft),b:bonus,s:S.score}),[{t:t('again'),f:replay},{t:t('menu'),alt:true,f:toMenu}]);
+    }else if(S.daily){
+      S.score+=150;S.over=true;P.daily[S.daily]=Math.max(P.daily[S.daily]||0,S.score);addXp(150);render();
+      dialog(t('dailyWinT'),t('dailyWinP',{s:S.score}),[{t:t('menu'),f:toMenu}]);
+    }else{
+      S.score+=150;addXp(150);render();
+      dialog(t('clearT'),t('clearP',{r:S.stage,s:S.score}),[{t:t('next'),f:()=>{hist=[];S=newState({diff:S.diff,mode:S.mode,W:S.W,R:S.R,size:S.size,score:S.score,stage:S.stage+1});if(S.stage>=3)award('stage3');if(S.stage>=5)award('stage5');sel=[];render();say('')}}]);
+    }
+    saveP();return;
+  }
+  if(!findMove()){
+    if(S.adds!==0)say(t('noPairAdd'));
+    else{stopTimer();dialog(t('overT'),t('overP',{s:S.score}),[{t:t('undo'),f:()=>{undo();startTimer()}},{t:t('menu'),alt:true,f:toMenu}])}
+  }
+}
+
+/* ---- koppintás ---- */
+function tap(i){
+  hintSet=null;
+  if(S.mode==='triple'&&sel.length===2&&sel[1]===i&&!invalid(sel)){doMove([...sel]);return}
+  if(sel.includes(i)){sel=sel.filter(x=>x!==i);say('');render();return}
+  sel.push(i);
+  if(sel.length===1){render();return}
+  if(sel.length===2&&S.mode==='triple'){
+    const[a,b]=sel,va=S.cells[a].v,vb=S.cells[b].v;
+    if(!invalid(sel)){
+      if(canExtend(a,b)){say(t('pickOrPair',{v:vb}));render();return}
+    }else if(va+vb<10||va===vb){say(va===vb?t('pickSame',{v:va}):t('pickThird',{r:10-va-vb}));render();return}
+  }
+  const err=invalid(sel);
+  if(!err){doMove(sel);return}
+  say(err);sel=[i];render();
+  board.querySelector(`[data-i="${i}"]`)?.classList.add('bad');
+}
+/* ---- húzás ---- */
+let drag=null;
+const dl=$('dl'),dlL=$('dlL'),dlC=$('dlC');
+function cellAt(x,y){
+  const el=document.elementFromPoint(x,y)?.closest('#board .c');
+  return el&&!el.classList.contains('gone')&&!el.classList.contains('empty')?+el.dataset.i:null;
+}
+function markPath(){
+  board.querySelectorAll('.over').forEach(e=>e.classList.remove('over'));
+  for(const k of drag.path.slice(1))board.querySelector(`[data-i="${k}"]`)?.classList.add('over');
+}
+function drawDrag(){
+  const pts=drag.path.map(k=>{const r=board.querySelector(`[data-i="${k}"]`).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+  pts.push([drag.x,drag.y]);
+  dlL.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+  dlC.setAttribute('cx',drag.x);dlC.setAttribute('cy',drag.y);
+}
+function dragOver(){
+  const o=cellAt(drag.x,drag.y);
+  if(o!=null){
+    const p=drag.path;
+    if(S.mode==='triple'){
+      if(p.length>1&&o===p[p.length-2])p.pop(); // visszahúzás
+      else if(!p.includes(o))p.push(o);
+    }else if(o===p[0])p.length=1;else p[1]=o;
+    markPath();
+  }
+  drawDrag();
+}
+board.addEventListener('pointerdown',e=>{
+  if(e.button>0||drag)return;
+  const el=e.target.closest('.c');
+  if(!el||el.classList.contains('gone')||el.classList.contains('empty'))return;
+  e.preventDefault();
+  drag={path:[+el.dataset.i],sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,as:null};
+  el.classList.add('sel');
+  try{board.setPointerCapture(e.pointerId)}catch(_){}
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.x=e.clientX;drag.y=e.clientY;
+  if(!drag.moved){
+    if(Math.hypot(drag.x-drag.sx,drag.y-drag.sy)<10)return;
+    drag.moved=true;dl.classList.add('on');
+    drag.as=setInterval(()=>{
+      if(!drag)return;const br=board.getBoundingClientRect();
+      const d=drag.y>br.bottom-36?14:drag.y<br.top+36?-14:0;
+      if(d){board.scrollTop+=d;dragOver()}
+    },30);
+  }
+  dragOver();
+});
+function endDrag(){clearInterval(drag?.as);dl.classList.remove('on');drag=null}
+board.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;endDrag();
+  if(!d.moved){tap(d.path[0]);return}
+  const p=d.path;sel=[];hintSet=null;
+  if(p.length<2){render();return}
+  let err=invalid(p);
+  if(err&&p.length===3&&!invalid([p[0],p[2]])){doMove([p[0],p[2]]);return}
+  if(!err){doMove(p);return}
+  say(err);render();
+  for(const k of p)board.querySelector(`[data-i="${k}"]`)?.classList.add('bad');
+});
+board.addEventListener('pointercancel',()=>{if(drag){endDrag();render()}});
+board.addEventListener('click',e=>{ // billentyűzet
+  if(e.detail!==0)return;
+  const el=e.target.closest('.c');
+  if(el&&!el.classList.contains('gone')&&!el.classList.contains('empty'))tap(+el.dataset.i);
+});
+
+function undo(){
+  if(!hist.length)return;
+  const e=hist.pop(),d=e.d;
+  P.xp=Math.max(0,P.xp-(d.xp||0));P.points=Math.max(0,P.points-(d.xp||0));
+  P.pairs-=d.pairs||0;P.triples-=d.triples||0;P.rows-=d.rows||0;P.adds-=d.adds||0;saveP();
+  const tl=S.timeLeft;S=JSON.parse(e.s);if(S.tmin){S.timeLeft=tl;S.over=tl<=0}
+  sel=[];hintSet=null;say('');render();
+}
+$('undo').onclick=undo;
+$('hint').onclick=()=>{
+  if(S.hints===0){say(t('noHint'));return}
+  const m=findMove();
+  if(!m){say(S.adds!==0?t('noPairAdd'):t('noPair'));return}
+  if(S.hints>0)S.hints--;S.usedHint=true;P.hints++;saveP();
+  hintSet=m;sel=[];render();say('');
+  board.querySelector(`[data-i="${m[0]}"]`)?.scrollIntoView({block:'nearest'});
+};
+$('add').onclick=()=>{
+  if(S.adds===0)return;
+  const e=snapshot();e.d={adds:1};S.usedAdd=true;
+  const vals=S.cells.filter(x=>!x.g).map(x=>({v:x.v,g:false}));
+  lastNew=S.cells.length;S.cells.push(...vals);if(S.adds>0)S.adds--;sel=[];hintSet=null;P.adds++;saveP();
+  say(t('added',{n:vals.length}));render();
+  board.scrollTop=board.scrollHeight;checkEnd();
+};
+$('backBtn').onclick=()=>{stopTimer();if(S)save();show('menu')};
+
+/* ================= KÉPERNYŐK ================= */
+function show(id){
+  for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);
+  if(id!=='game')stopTimer();
+  if(id==='menu')renderMenu();
+  if(id==='stats')renderStats();
+  window.scrollTo(0,0);
+}
+function applyStatic(){
+  document.documentElement.lang=lang;document.documentElement.dataset.skin=set.skin;
+  document.querySelector('meta[name=theme-color]').content=SKINS[set.skin][0];
+  document.title=lang==='hu'?'Számpárok Premium':'Number Pairs Premium';
+  $('lang').textContent=lang==='hu'?'EN':'HU';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+}
+function seg(el,keys,cur,on,label=k=>t(k)){
+  el.className='seg s'+keys.length;
+  el.innerHTML=keys.map(k=>`<button data-k="${k}" aria-pressed="${k==cur}">${esc(label(k))}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k)};
+}
+const setSet=(k,v)=>{set[k]=v;store.set('szp-set',set);renderMenu()};
+const liveGame=()=>S&&!S.over&&!(S.daily&&S.daily!==today());
+function dims(){
+  const sz=set.tmin?set.tsize:set.size;
+  return sz==='custom'?[set.cw,set.cr]:SIZES[sz];
+}
+function renderMenu(){
+  applyStatic();
+  $('rules').innerHTML=T[lang].rules.map(([i,s])=>`<div class="rule"><i>${i}</i><span>${s}</span></div>`).join('');
+  // szint sáv
+  const L=lvl(P.xp);
+  $('mLvl').textContent=t('lvlN',{n:L.l});$('mBar').style.width=(L.cur/L.need*100)+'%';
+  $('mStreak').textContent=t('streakMenu',{n:P.login.cur});
+  // folytatás
+  const live=liveGame();
+  $('contCard').hidden=!live;
+  if(live){const[a,b]=modeText(S);$('contSub').textContent=`${a} · ${b} · ${S.score} ${t('score').toLowerCase()}`}
+  // napi
+  const td=today(),done=P.daily[td];
+  $('dailySub').textContent=new Date().toLocaleDateString(lang==='hu'?'hu-HU':'en-GB',{weekday:'long',month:'long',day:'numeric'})+' · '+t('dailySub');
+  const ds=dailyStreak();
+  $('dailyStat').textContent=(done!=null?t('dailyDone',{s:done}):t('dailyTodo'))+(ds?' · '+t('dstreak',{n:ds}):'');
+  // új játék
+  const timed=!!set.tmin;
+  seg($('segMode'),['classic','triple'],set.mode,k=>setSet('mode',k));
+  seg($('segTime'),['0','1','3','5'],set.tmin,k=>setSet('tmin',+k),k=>k==='0'?t('off'):t('min',{n:k}));
+  if(timed){
+    seg($('segDiff'),['easy','medium','hard'],set.tdiff,k=>setSet('tdiff',k));
+    seg($('segSize'),['small','medium','custom'],set.tsize,k=>setSet('tsize',k));
+  }else{
+    seg($('segDiff'),['easy','hard','impossible'],set.diff,k=>setSet('diff',k));
+    seg($('segSize'),['small','medium','large','custom'],set.size,k=>setSet('size',k));
+  }
+  $('cust').classList.toggle('on',(timed?set.tsize:set.size)==='custom');
+  $('cVal').textContent=set.cw;$('rVal').textContent=set.cr;
+  const[W,R]=dims();
+  $('setSub').textContent=[t('grid',{c:W,r:R}),T[lang].modeInfo[set.mode],timed?t('timedGoal',{n:set.tmin}):'',timed?T[lang].tDiffInfo[set.tdiff]+' · '+t('timedInfo'):T[lang].diffInfo[set.diff]].filter(Boolean).join(' · ');
+  // témák
+  $('skins').innerHTML=Object.keys(SKINS).map(k=>`<button data-k="${k}" aria-pressed="${k===set.skin}" style="background:${SKINS[k][0]};color:${k==='candy'||k==='paper'?'#222':'#fff'}"><b><i style="background:${SKINS[k][1]}"></i><i style="background:${SKINS[k][2]}"></i></b>${esc(T[lang].skins[k])}</button>`).join('');
+}
+$('skins').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.skins[b.dataset.k]=1;saveP();setSet('skin',b.dataset.k);checkBadges()};
+$('cust').onclick=e=>{
+  const b=e.target.closest('[data-st]');if(!b)return;const s=b.dataset.st;
+  if(s==='c-')set.cw=Math.max(5,set.cw-1);if(s==='c+')set.cw=Math.min(10,set.cw+1);
+  if(s==='r-')set.cr=Math.max(2,set.cr-1);if(s==='r+')set.cr=Math.min(12,set.cr+1);
+  store.set('szp-set',set);renderMenu();
+};
+function startGame(st,isNew){
+  if(isNew||st!==S)hist=[];
+  sel=[];hintSet=null;S=st;
+  if(isNew){P.games++;saveP()}
+  const h=new Date().getHours();if(h<5)award('owl');else if(h<7)award('early');
+  show('game');say('');render();
+  if(!S.cells.length||S.cells.every(x=>x.g)){checkEnd();return}
+  if(!$('ov').classList.contains('on'))startTimer();
+}
+function confirmReplace(go){
+  if(liveGame())dialog(t('newQ'),t('newQP'),[{t:t('start'),f:go},{t:t('cancel'),alt:true,f:()=>{}}]);
+  else go();
+}
+$('startBtn').onclick=()=>confirmReplace(()=>{
+  const[W,R]=dims();
+  if(set.tmin)startGame(newState({diff:set.tdiff,mode:set.mode,W,R,size:set.tsize,tmin:set.tmin}),true);
+  else startGame(newState({diff:set.diff,mode:set.mode,W,R,size:set.size}),true);
+});
+$('dailyBtn').onclick=()=>{
+  const td=today();
+  if(S&&S.daily===td&&!S.over){startGame(S,false);return}
+  confirmReplace(()=>startGame(newState({diff:'hard',mode:'classic',W:9,R:5,size:'medium',daily:td}),true));
+};
+$('contBtn').onclick=()=>startGame(S,false);
+$('lang').onclick=()=>{lang=lang==='hu'?'en':'hu';store.set('szp-lang',lang);renderMenu()};
+$('statsBtn').onclick=()=>show('stats');
+$('lvlStrip').onclick=()=>show('stats');
+$('statsBack').onclick=()=>show('menu');
+
+function renderStats(){
+  applyStatic();
+  const L=lvl(P.xp);
+  $('sLvl').textContent=t('lvlN',{n:L.l});
+  $('sBar').style.width=(L.cur/L.need*100)+'%';
+  $('sXp').textContent=t('xpOf',{a:L.cur,b:L.need})+' · '+t('toNext',{n:L.need-L.cur});
+  const ds=dailyStreak();
+  $('sStreaks').innerHTML=[
+    [t('loginStreak'),t('days',{n:P.login.cur}),t('bestOf',{n:P.login.best})],
+    [t('dailyStreak'),t('days',{n:ds}),''],
+    [t('dailyCount'),Object.keys(P.daily).length,'']
+  ].map(([a,b,c])=>`<div><span>${esc(a)}</span><strong>${esc(b)}</strong>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');
+  $('sNums').innerHTML=[['games',P.games],['clears',P.clears],['pairs',P.pairs],['triples',P.triples],['rowsC',P.rows],['points',P.points],['hintsU',P.hints],['addsU',P.adds]]
+    .map(([k,v])=>`<div><span>${esc(t(k))}</span><strong>${v.toLocaleString(lang==='hu'?'hu-HU':'en-GB')}</strong></div>`).join('');
+  const rec=(m,ds)=>`<h3>${esc(t(m))}</h3>`+ds.map(d=>`<div><span>${esc(t(d))}</span><strong>${P.best[m+'-'+d]||0}</strong></div>`).join('');
+  const rec2=(m,ds)=>`<h3>${esc(t('timed')+' · '+t(m))}</h3>`+ds.map(d=>`<div><span>${esc(t(d))}</span><strong>${P.best['timed-'+m+'-'+d]||0}</strong></div>`).join('');
+  $('sRecs').innerHTML=rec('classic',['easy','hard','impossible'])+rec('triple',['easy','hard','impossible'])+rec2('classic',['easy','medium','hard'])+rec2('triple',['easy','medium','hard']);
+  const got=BADGES.filter(b=>P.badges[b[0]]).length;
+  $('sBadgeN').textContent=t('badgeN',{a:got,b:BADGES.length});
+  $('sBadges').innerHTML=BADGES.map(b=>{const[n,d]=lang==='hu'?b[2]:b[3];const on=!!P.badges[b[0]];
+    return `<div class="bdg${on?' on':''}"><i>${esc(b[1])}</i><strong>${esc(n)}</strong><span>${esc(d)}</span></div>`}).join('');
+}
+
+function openRules(){
+  stopTimer();
+  $('rules2').innerHTML=T[lang].rules.map(([i,s])=>`<div class="rule"><i>${i}</i><span>${s}</span></div>`).join('');
+  $('rov').classList.add('on');$('rclose').focus({preventScroll:true});$('rov').querySelector('.rdlg').scrollTop=0;
+}
+function closeRules(){
+  $('rov').classList.remove('on');
+  if($('game').classList.contains('on')&&!$('ov').classList.contains('on'))startTimer();
+}
+$('rulesBtn').onclick=openRules;$('rclose').onclick=closeRules;
+$('rov').onclick=e=>{if(e.target===$('rov'))closeRules()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rov').classList.contains('on'))closeRules()});
+checkBadges();
+show('menu');
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
