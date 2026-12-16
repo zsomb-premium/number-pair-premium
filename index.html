@@ -140,67 +140,90 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 
 <!-- ============ JÁTÉK ============ -->
 <style>
-.gbar{display:flex;align-items:center;gap:8px}
-.back{width:48px;height:48px;border:0;border-radius:14px;background:var(--case);display:grid;place-items:center;flex:none}
-.back svg{width:24px;height:24px}
-.mode{flex:1;font-weight:800;font-size:15px;line-height:1.2}
-.mode span{display:block;color:var(--mute);font-weight:700;font-size:13px}
-.stat{background:var(--case);border-radius:14px;padding:4px 12px;text-align:center;flex:none}
-.stat span{display:block;font-size:12px;color:var(--mute);font-weight:700}
-.stat strong{font:800 20px/1.15 var(--f)}
-.case{background:var(--case);border-radius:24px;padding:10px;box-shadow:0 18px 40px #0005,inset 0 2px 0 #ffffff14}
-.info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 4px 8px;font-size:14px;color:var(--mute)}
-.info strong{color:var(--ink)}
-.timer{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--ink)}
-.timer b{font:800 22px/1 var(--f);font-variant-numeric:tabular-nums}
-.timer.low b{color:var(--acc);animation:pulse2 1s infinite}
-.timer svg{width:20px;height:20px}
+/* játékképernyő: tiszta, világos tábla vékony rácsvonalakkal */
+#game{--gbg:#eef2f8;--board:#fff;--line:#e2e7ef;--num:#22304d;--dim:#c9d1dd;--gink:#22304d;--gmute:#7d889c;--gacc:#2f7ff0;--hintc:#ffd257;--badc:#ff8a80;--gf:-apple-system,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif}
+:root[data-skin=emerald] #game{--gacc:#1f9d74}
+:root[data-skin=candy] #game{--gacc:#ff4f81}
+:root[data-skin=paper] #game{--gacc:#e63b2e}
+:root[data-skin=sunset] #game{--gacc:#f06a1d}
+:root[data-skin=midnight] #game{--gbg:#111317;--board:#1b1e24;--line:#2b3039;--num:#e9edf3;--dim:#3d4451;--gink:#e9edf3;--gmute:#8a93a3;--gacc:#7cf0b8}
+body:has(#game.on){background:var(--gbg)}
+#game{background:var(--gbg);color:var(--gink);font-family:var(--gf);min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:10px;padding-top:10px}
+#game.on{display:flex}
+.gtop{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px}
+.gico{width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:var(--gink);display:grid;place-items:center}
+.gico svg{width:26px;height:26px}
+.gmid{text-align:center;line-height:1.15}
+.gstage{font-size:14px;color:var(--gmute);font-weight:600}
+.gscore{font:600 40px/1.05 var(--gf);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.gbest{font-size:13px;color:var(--gmute)}
+.gbest b{color:var(--gink);font-weight:600}
+.ginfo{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px;padding:0 2px}
+.mode{font-size:14px;font-weight:600;line-height:1.25;color:var(--gink)}
+.mode span{display:block;font-weight:500;color:var(--gmute);font-size:13px}
+.timer{display:flex;align-items:center;gap:6px;flex:none;background:var(--board);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--gink)}
+.timer b{font:600 20px/1 var(--gf);font-variant-numeric:tabular-nums}
+.timer.low{border-color:var(--badc)}.timer.low b{color:#e5484d;animation:pulse2 1s infinite}
+.timer svg{width:18px;height:18px}
 @keyframes pulse2{50%{opacity:.45}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;background:var(--sun);color:var(--selink);font-weight:800;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px #0006;z-index:6;transition:.3s;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-#board{--w:9;display:grid;align-content:start;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:4px;max-height:calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch}
-.c{aspect-ratio:1;border:0;border-radius:9px;background:var(--tile);color:var(--tink);font:800 calc(min(92vw,590px) / var(--w) * .48)/1 var(--f);display:grid;place-items:center;transition:transform .12s,background .15s;box-shadow:0 3px 0 #0003;padding:0}
-.c.sel{background:var(--sun);color:var(--selink);transform:scale(1.06)}
-.c.hint{animation:pulse .9s ease-in-out infinite}
-.c.bad{animation:shake .3s}
-.c{touch-action:none}
-#board{touch-action:pan-y}
-.c.over{box-shadow:0 0 0 3px var(--acc);transform:scale(1.08)}
+#board{--w:9;display:grid;align-content:start;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow-y:auto;flex:0 1 auto;min-height:0;max-height:calc(100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;touch-action:pan-y;box-shadow:0 1px 3px #0000000f}
+.c{position:relative;isolation:isolate;aspect-ratio:1;border:0;border-radius:0;background:var(--board);color:var(--num);font:500 calc(min(100vw - 30px,590px) / var(--w) * .52)/1 var(--gf);display:grid;place-items:center;padding:0;touch-action:none;transition:color .2s}
+.c::before{content:'';position:absolute;inset:3px;border-radius:10px;z-index:-1;background:transparent;transition:background .12s,transform .12s}
+.c.sel::before{background:color-mix(in srgb,var(--gacc) 24%,var(--board));transform:scale(1)}
+.c.sel{color:var(--num)}
+.c.over::before{background:color-mix(in srgb,var(--gacc) 24%,var(--board));box-shadow:inset 0 0 0 2px var(--gacc)}
+.c.hint::before{animation:hintp .9s ease-in-out infinite}
+.c.bad::before{animation:badp .45s}
+.c.gone{touch-action:pan-y;color:var(--dim);cursor:default}
+.c.gone::before{display:none}
+.c.new{animation:pop .3s}
+.c.empty{touch-action:pan-y;cursor:default}
+@keyframes hintp{0%,100%{background:transparent}50%{background:var(--hintc)}}
+@keyframes badp{0%,100%{background:transparent}30%{background:var(--badc)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
 .dl{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4;display:none}
 .dl.on{display:block}
-.dl polyline{fill:none;stroke:var(--sun);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-.dl circle{fill:var(--sun)}
-.c.gone{touch-action:pan-y;background:var(--gone);color:var(--goneink);box-shadow:none;cursor:default;transform:none}
-.c.new{animation:pop .3s}
-.c.empty{touch-action:pan-y;background:transparent;box-shadow:none;cursor:default}
-@keyframes pulse{50%{background:var(--acc);color:#fff;transform:scale(1.08)}}
-@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@keyframes pop{from{transform:scale(.4);opacity:0}}
-.msg{min-height:22px;text-align:center;font-weight:800;color:var(--sun);font-size:14px;padding-top:6px}
-.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ctrl button{min-height:60px;border:0;border-radius:16px;background:var(--case);font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
-.ctrl button svg{width:22px;height:22px}
-.ctrl button:disabled{opacity:.4;cursor:default}
-.ctrl .main{background:var(--acc);color:#fff}
-.badge{position:absolute;top:-6px;right:-4px;background:var(--sun);color:var(--selink);border-radius:999px;min-width:22px;height:22px;font:800 13px/22px var(--f);padding:0 6px}
+.dl polyline{fill:none;stroke:var(--gacc,#2f7ff0);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.dl circle{fill:var(--gacc,#2f7ff0);opacity:.8}
+.gsub{display:flex;justify-content:center;font-size:13px;color:var(--gmute)}
+.gsub strong{color:var(--gink);font-weight:600}
+.msg{min-height:20px;text-align:center;font-weight:600;color:var(--gacc);font-size:14px;line-height:1.3}
+.gbtns{display:flex;justify-content:center;align-items:flex-start;gap:clamp(18px,8vw,44px);margin-top:auto;padding-bottom:6px}
+.gbtns button{border:0;background:transparent;color:var(--gink);display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px/1 var(--gf);position:relative;padding:0}
+.gbtns i{width:60px;height:60px;border-radius:50%;background:var(--board);border:1px solid var(--line);box-shadow:0 2px 6px #00000014;display:grid;place-items:center;font-style:normal}
+.gbtns svg{width:26px;height:26px}
+.gbtns .main i{width:72px;height:72px;background:var(--gacc);border-color:transparent;color:#fff}
+.gbtns .main svg{width:34px;height:34px}
+:root[data-skin=midnight] .gbtns .main i{color:#0d1f17}
+.gbtns button:disabled{opacity:.35;cursor:default}
+.badge{position:absolute;top:-4px;right:-6px;background:var(--gacc);color:#fff;border:2px solid var(--gbg);border-radius:999px;min-width:26px;height:26px;font:700 13px/22px var(--gf);padding:0 6px;text-align:center}
+.gbtns .main .badge{background:var(--gink);color:var(--gbg)}
+:root[data-skin=midnight] .badge{color:#0d1f17}
+:root[data-skin=midnight] .gbtns .main .badge{color:#111317}
 </style>
 <section class="scr" id="game">
-  <div class="gbar">
-    <button class="back" id="backBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="gtop">
+    <button class="gico" id="backBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="gmid">
+      <div class="gstage" id="roundBox"><span data-t="round">Kör</span> <strong id="stage">1</strong></div>
+      <div class="gscore" id="score">0</div>
+      <div class="gbest"><span data-t="best">Rekord</span>: <b id="best">0</b></div>
+    </div>
+    <button class="gico" id="rulesBtn" aria-label="Szabályok / Rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.3-2.5 3.8M12 17.3v.2"/></svg></button>
+  </div>
+  <div class="ginfo">
     <div class="mode" id="modeLbl"></div>
-    <div class="stat"><span data-t="score">Pont</span><strong id="score">0</strong></div>
-    <div class="stat"><span data-t="best">Rekord</span><strong id="best">0</strong></div>
+    <span class="timer" id="timer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b>0:00</b></span>
   </div>
-  <div class="case">
-    <div class="info"><span><span data-t="rowsL">Sor</span>: <strong id="rowsN">0</strong> · <span data-t="left">Maradt</span>: <strong id="left">0</strong></span><span id="roundBox"><span data-t="round">Kör</span>: <strong id="stage">1</strong></span><span class="timer" id="timer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b>0:00</b></span></div>
-    <div id="board" role="grid"></div>
-    <div class="msg" id="msg" aria-live="polite"></div>
-  </div>
-  <div class="ctrl">
-    <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span data-t="undo">Vissza</span><span class="badge" id="undoN"></span></button>
-    <button id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg><span data-t="hint">Tipp</span><span class="badge" id="hintN"></span></button>
-    <button id="rulesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.3-2.5 3.8M12 17.3v.2"/></svg><span data-t="rulesBtn">Szabályok</span></button>
-    <button id="add" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="add">Hozzáad</span><span class="badge" id="addN"></span></button>
+  <div id="board" role="grid"></div>
+  <div class="gsub"><span><span data-t="rowsL">Sor</span>: <strong id="rowsN">0</strong> · <span data-t="left">Maradt</span>: <strong id="left">0</strong></span></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="gbtns">
+    <button id="undo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></i><span data-t="undo">Vissza</span><span class="badge" id="undoN"></span></button>
+    <button id="add" class="main"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><span data-t="add">Hozzáad</span><span class="badge" id="addN"></span></button>
+    <button id="hint"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg></i><span data-t="hint">Tipp</span><span class="badge" id="hintN"></span></button>
   </div>
 </section>
 
@@ -267,10 +290,10 @@ easy:'Könnyű',medium:'Közepes',hard:'Nehéz',impossible:'Lehetetlen',small:'K
 cols:'Oszlopok',rows:'Sorok',start:'Indítás',theme:'Téma',rulesT:'Szabályok',score:'Pont',best:'Rekord',rowsL:'Sor',left:'Maradt',round:'Kör',
 undo:'Vissza',hint:'Tipp',add:'Hozzáad',grid:'{c}×{r} mező',min:'{n} perc',
 modeInfo:{classic:'Egyforma vagy 10 összegű párok',triple:'Párok, valamint 3 egyforma vagy 10 összegű szám'},
-tDiffInfo:{easy:'sok kezdő pár · korlátlan tipp',medium:'3 tipp',hard:'kevés kezdő pár · nincs tipp'},timedGoal:'üríts ki egy táblát {n} perc alatt',
-diffInfo:{easy:'6 hozzáadás · korlátlan tipp · sok kezdő pár',medium:'korlátlan hozzáadás · 3 tipp',hard:'4 hozzáadás · 3 tipp',impossible:'2 hozzáadás · nincs tipp · alig van kezdő pár'},
+tDiffInfo:{easy:'2 tipp · kevés kezdő pár',medium:'1 tipp · nagyon kevés kezdő pár',hard:'nincs tipp · szinte nincs kezdő pár'},timedGoal:'üríts ki egy táblát {n} perc alatt',
+diffInfo:{easy:'4 hozzáadás · 2 tipp · kevés kezdő pár',hard:'2 hozzáadás · 1 tipp · nagyon kevés kezdő pár',impossible:'1 hozzáadás · nincs tipp · szinte nincs kezdő pár'},
 timedInfo:'korlátlan visszavonás és hozzáadás',
-dailySub:'44 szám · Nehéz · mindig megoldható',dailyDone:'Ma teljesítve: {s} pont',dailyTodo:'Mindenkinek ugyanaz a tábla ma',dstreak:'Sorozat: {n} nap',
+dailySub:'44 szám · 1 hozzáadás · nincs tipp · mindig megoldható',dailyDone:'Ma teljesítve: {s} pont',dailyTodo:'Mindenkinek ugyanaz a tábla ma',dstreak:'Sorozat: {n} nap',
 notPair:'{a} és {b} nem pár: egyforma vagy 10 összegű kell.',notSum:'Az összeg {s}: 10 kell, vagy 3 egyforma szám.',pickSame:'Válassz egy harmadik {v}-est.',pickOrPair:'Ez pár is lehet: koppints újra a(z) {v}-re az elfogadáshoz, vagy válassz egy harmadikat.',
 notLinked:'Ezek nincsenek összeköttetésben.',pickThird:'Válassz egy harmadik számot (még {r} kell).',tooMany:'Legfeljebb 3 számot köthetsz össze.',
 cleared:'{n} sor kiürítve, +{p} pont',added:'{n} szám hozzáadva.',noPairAdd:'Nincs több lépés – nyomd meg a Hozzáad gombot.',noPair:'Nincs több lehetséges lépés.',noHint:'Nincs több tipp.',
@@ -291,10 +314,10 @@ easy:'Easy',medium:'Medium',hard:'Hard',impossible:'Impossible',small:'Small',la
 cols:'Columns',rows:'Rows',start:'Start',theme:'Theme',rulesT:'How to play',score:'Score',best:'Best',rowsL:'Rows',left:'Left',round:'Round',
 undo:'Undo',hint:'Hint',add:'Add',grid:'{c}×{r} grid',min:'{n} min',
 modeInfo:{classic:'Equal pairs or pairs adding up to 10',triple:'Pairs, plus 3 equal numbers or 3 adding up to 10'},
-tDiffInfo:{easy:'many starting pairs · unlimited hints',medium:'3 hints',hard:'few starting pairs · no hints'},timedGoal:'clear a board in {n} min',
-diffInfo:{easy:'6 adds · unlimited hints · many starting pairs',medium:'unlimited adds · 3 hints',hard:'4 adds · 3 hints',impossible:'2 adds · no hints · very few starting pairs'},
+tDiffInfo:{easy:'2 hints · few starting pairs',medium:'1 hint · very few starting pairs',hard:'no hints · almost no starting pairs'},timedGoal:'clear a board in {n} min',
+diffInfo:{easy:'4 adds · 2 hints · few starting pairs',hard:'2 adds · 1 hint · very few starting pairs',impossible:'1 add · no hints · almost no starting pairs'},
 timedInfo:'unlimited undo and adds',
-dailySub:'44 numbers · Hard · always solvable',dailyDone:'Completed today: {s} points',dailyTodo:'Same board for everyone today',dstreak:'Streak: {n} days',
+dailySub:'44 numbers · 1 add · no hints · always solvable',dailyDone:'Completed today: {s} points',dailyTodo:'Same board for everyone today',dstreak:'Streak: {n} days',
 notPair:"{a} and {b} don't match: they must be equal or add up to 10.",notSum:'The sum is {s}: it must be 10, or 3 equal numbers.',pickSame:'Pick a third {v}.',pickOrPair:'This is a valid pair: tap the {v} again to take it, or pick a third number.',
 notLinked:"These aren't connected.",pickThird:'Pick a third number ({r} more needed).',tooMany:'You can link at most 3 numbers.',
 cleared:'{n} row(s) cleared, +{p} points',added:'{n} numbers added.',noPairAdd:'No moves left – tap Add.',noPair:'No more moves.',noHint:'No hints left.',
@@ -359,8 +382,8 @@ const BADGES=[
 const SKINS={emerald:['#0f4c45','#fffdf7','#ffd23f'],ocean:['#0b3a5c','#f4fbff','#5ee0ff'],candy:['#ffd6e2','#ffffff','#ff4f81'],paper:['#f2f2ee','#ffffff','#e63b2e'],midnight:['#111317','#2e333d','#7cf0b8'],sunset:['#c2410c','#fff7ed','#fde047']};
 
 /* ================= ÁLLAPOT ================= */
-const DIFF={easy:{adds:6,hints:-1,gen:'easy'},hard:{adds:4,hints:3,gen:'hard'},impossible:{adds:2,hints:0,gen:'impossible'}};
-const TDIFF={easy:{adds:-1,hints:-1,gen:'easy'},medium:{adds:-1,hints:3,gen:'hard'},hard:{adds:-1,hints:0,gen:'impossible'}};
+const DIFF={easy:{adds:4,hints:2,gen:'hard'},hard:{adds:2,hints:1,gen:'impossible'},impossible:{adds:1,hints:0,gen:'nightmare'}};
+const TDIFF={easy:{adds:-1,hints:2,gen:'hard'},medium:{adds:-1,hints:1,gen:'impossible'},hard:{adds:-1,hints:0,gen:'nightmare'}};
 const SIZES={small:[9,3],medium:[9,4],large:[9,6]};
 let set=Object.assign({mode:'classic',diff:'easy',size:'medium',cw:9,cr:4,tdiff:'easy',tsize:'small',tmin:0,skin:'emerald'},store.get('szp-set',{}));
 if(set.mode==='timed'){set.mode='classic';set.tmin=Math.min(5,set.tmin||3)}
@@ -430,13 +453,18 @@ const ok2=(a,b)=>a===b||a+b===10;
 const ok3=(a,b,c)=>a+b+c===10||(a===b&&b===c);
 function gen(diff,mode,W,R,rnd){
   const cells=[],n=W*R;
-  const near=(i,v)=>{const c=i%W,ch=[];if(i>0)ch.push(i-1);if(i>=W){ch.push(i-W);if(c>0)ch.push(i-W-1);if(c<W-1)ch.push(i-W+1)}return ch.some(j=>ok2(cells[j].v,v))};
+  const near=(i,v)=>{ // a már lerakott szomszédok közül valamelyikkel párt alkotna-e
+    const r=Math.floor(i/W),c=i%W,ch=[];
+    if(i>0)ch.push(i-1);
+    if(c===W-1)ch.push(r*W);
+    if(r>0){ch.push(i-W,(r-1)*W+(c+W-1)%W,(r-1)*W+(c+1)%W)}
+    return ch.some(j=>j<i&&ok2(cells[j].v,v));
+  };
+  const tries={medium:1,hard:6,impossible:16,nightmare:60}[diff]||0;
   for(let i=0;i<n;i++){
     let v=1+Math.floor(rnd()*9);
-    if(diff==='impossible'){for(let k=0;k<8&&near(i,v);k++)v=1+Math.floor(rnd()*9)}
-    else if(diff==='easy'&&i>0&&rnd()<.35){
-      const nb=cells[i>=W&&rnd()<.5?i-W:i-1].v;v=rnd()<.5?10-nb:nb;if(v<1||v>9)v=nb;
-    }
+    if(diff==='easy'&&i>0&&rnd()<.35){const nb=cells[i>=W&&rnd()<.5?i-W:i-1].v;v=rnd()<.5?10-nb:nb;if(v<1||v>9)v=nb}
+    else for(let k=0;k<tries&&near(i,v);k++)v=1+Math.floor(rnd()*9);
     cells.push({v,g:false});
   }
   return cells;
@@ -451,12 +479,58 @@ function genDaily(rnd,n){
   }
   return seq.map(v=>({v,g:false}));
 }
+/* napi: nehéz, de garantáltan megoldható tábla visszafelé építve */
+function partnersOf(v,i,W,n){
+  const res=new Set(),r=Math.floor(i/W),col=i%W;
+  for(let k=i+1;k<n;k++){if(v[k])break;res.add(k)}
+  for(let k=i-1;k>=0;k--){if(v[k])break;res.add(k)}
+  for(const s of[1,-1])for(let t=1;t<W;t++){const k=r*W+((col+s*t)%W+W)%W;if(k>=n)continue;if(v[k])break;res.add(k)}
+  for(const dr of[1,-1]){let rr=r+dr;while(rr>=0){const k=rr*W+col;if(k>=n||v[k])break;res.add(k);rr+=dr}}
+  res.delete(i);return[...res];
+}
+function genHardDaily(rnd,n,W){
+  const adj=i=>{const r=Math.floor(i/W),c=i%W,o=[];for(const[dr,dc]of[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){const rr=r+dr,cc=((c+dc)%W+W)%W,k=rr*W+cc;if(rr>=0&&k<n)o.push(k)}if(i>0)o.push(i-1);if(i<n-1)o.push(i+1);return o};
+  for(let att=0;att<60;att++){
+    const v=new Array(n).fill(0),order=[];let left=n,stuck=false;
+    while(left>0){
+      // a legszűkebb (legkevesebb lehetséges párú) üres mezőt töltjük előbb
+      let pick=null,pc=null,mc=1e9;
+      for(let i=0;i<n;i++){if(v[i])continue;const c=partnersOf(v,i,W,n);
+        if(!c.length){stuck=true;break}
+        const sc=c.length+rnd()*1.5;if(sc<mc){mc=sc;pick=i;pc=c}}
+      if(stuck)break;
+      const i=pick,cand=pc;
+      cand.sort((x,y)=>Math.abs(y-i)-Math.abs(x-i));
+      const j=cand[Math.floor((rnd()**1.6)*cand.length)];
+      let best=null,bs=1e9;
+      for(let tr=0;tr<8;tr++){
+        const a=1+Math.floor(rnd()*9),b=rnd()<.5?a:10-a;
+        let sc=0;for(const k of adj(i))if(v[k]&&(v[k]===a||v[k]+a===10))sc++;
+        for(const k of adj(j))if(k!==i&&v[k]&&(v[k]===b||v[k]+b===10))sc++;
+        if(sc<bs){bs=sc;best=[a,b]}
+      }
+      v[i]=best[0];v[j]=best[1];left-=2;
+    }
+    if(!stuck)return v.map(x=>({v:x,g:false}));
+  }
+  return null;
+}
+
+function countMoves(cells,W){ // ennyi azonnal elérhető pár van a táblán
+  const keep=S;S={cells,W};let m=0;
+  for(let i=0;i<cells.length;i++)for(const j of neighbors(i))if(j>i&&ok2(cells[i].v,cells[j].v))m++;
+  S=keep;return m;
+}
 function newState(o){
   const d=(o.tmin?TDIFF:DIFF)[o.diff];let cells;
-  if(o.daily)cells=genDaily(mulberry(hashStr('szp2-'+o.daily)),44);
+  if(o.daily){
+    const rnd=mulberry(hashStr('szp4-'+o.daily));let best=null,bm=1e9;
+    for(let k=0;k<40;k++){const c=genHardDaily(rnd,44,9);if(!c)continue;const m=countMoves(c,9);if(m<bm){bm=m;best=c}}
+    cells=best||genDaily(rnd,44);
+  }
   else cells=gen(d.gen,o.mode,o.W,o.R,Math.random);
   return {cells,W:o.W,R:o.R,diff:o.diff,mode:o.mode,size:o.size,daily:o.daily||null,score:o.score||0,stage:o.stage||1,
-    adds:d.adds,hints:d.hints,tmin:o.tmin||0,timeLeft:o.tmin?o.tmin*60000:0,usedHint:false,usedAdd:false,over:false};
+    adds:o.daily?1:d.adds,hints:o.daily?0:d.hints,tmin:o.tmin||0,timeLeft:o.tmin?o.tmin*60000:0,usedHint:false,usedAdd:false,over:false};
 }
 /* szomszédok: minden irányban az első nem kiürített mező */
 function neighbors(i){
@@ -546,7 +620,7 @@ function render(){
   $('score').textContent=S.score;
   $('best').textContent=S.daily?(P.daily[S.daily]??'–'):(P.best[bestKey(S)]||0);
   $('rowsN').textContent=rows;$('left').textContent=c.filter(x=>!x.g).length;$('stage').textContent=S.stage;
-  $('roundBox').hidden=!!(S.tmin||S.daily);
+  $('roundBox').style.visibility=S.tmin||S.daily?'hidden':'visible';
   $('timer').hidden=!S.tmin;showTime();
   $('addN').textContent=lim(S.adds);$('hintN').textContent=lim(S.hints);$('undoN').textContent='∞';
   $('add').disabled=S.adds===0;$('hint').disabled=S.hints===0;$('undo').disabled=!hist.length;
@@ -728,6 +802,7 @@ function show(id){
   for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);
   if(id!=='game')stopTimer();
   if(id==='menu')renderMenu();
+  document.querySelector('meta[name=theme-color]').content=id==='game'?getComputedStyle($('game')).getPropertyValue('--gbg').trim():SKINS[set.skin][0];
   if(id==='stats')renderStats();
   window.scrollTo(0,0);
 }
